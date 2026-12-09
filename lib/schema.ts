@@ -32,14 +32,19 @@ export const CoachSchema = z
     slug,
     name: text(20),
     nameKana: kana,
-    photo: PhotoSchema,
+    /** 写真。まだ無いときは書かない（記事の頭の写真は出さず、カードには種目のステッカーを出す） */
+    photo: PhotoSchema.optional(),
     catchphrase: text(32),
+    /** 記事の題（h1）。省くと「catchphrase」が題になる */
+    headline: text(60).optional(),
+    /** 題の下に添える一文（―…― で挟んで出す） */
+    subhead: text(90).optional(),
     /** 記事の冒頭に置く導入文。編集部の言葉で、どんな人・どんな場所かを紹介する */
     lead: text(400).optional(),
     sports: z.array(z.enum(SPORT_SLUGS)).min(1),
     /** 指導者資格。団体名も含めてそのまま書く。選手としての戦績はここに書かない */
     qualifications: z.array(text(40)).default([]),
-    startedYear: z.number().int().min(1950).max(2100),
+    startedYear: z.number().int().min(1950).max(2100).optional(),
     venues: z
       .array(z.object({ slug, role: z.enum(ROLES), days: text(30).optional() }))
       .min(1, "教えている場所を1つ以上書く"),
@@ -54,20 +59,23 @@ export const CoachSchema = z
         approach: text(80), // できないことへの向き合い方
         targets: z.array(z.enum(TARGETS)).min(1),
         tone: z.enum(TONES),
-        feedback: z.enum(FEEDBACKS),
+        // ↓ optional の項目は、本人に確認できたものだけ書く
+        feedback: z.enum(FEEDBACKS).optional(),
         formats: z.array(z.enum(FORMATS)).min(1),
-        methods: z.array(text(30)).min(1).max(6),
-        explanation: text(60),
-        firstLesson: z.object({
-          hearingMin: z.number().int().positive(),
-          practiceMin: z.number().int().positive(),
-        }),
-        pace: text(60),
-        homework: z.boolean(),
+        methods: z.array(text(30)).max(6).default([]),
+        explanation: text(60).optional(),
+        firstLesson: z
+          .object({
+            hearingMin: z.number().int().positive(),
+            practiceMin: z.number().int().positive(),
+          })
+          .optional(),
+        pace: text(60).optional(),
+        homework: z.boolean().optional(),
         goals: z.array(z.enum(GOAL_SLUGS)).min(1).max(5),
         notFor: text(80),
         gender: z.enum(["女性", "男性"]).optional(),
-        price: z.object({ trial: yen, regular: yen, note: text(60).optional() }),
+        price: z.object({ trial: yen, regular: yen, note: text(60).optional() }).optional(),
       })
       .strict(),
 
@@ -96,15 +104,16 @@ export const VenueSchema = z
     address: z.object({
       prefSlug: z.string(),
       citySlug: z.string(),
-      line: text(60),
+      // 番地。確認できていない・公開していないときは書かない
+      line: text(60).optional(),
       building: text(40).optional(),
     }),
     stations: z
       .array(z.object({ line: text(20), name: text(20), walkMin: z.number().int().positive() }))
-      .min(1),
+      .default([]),
     hours: z
       .array(z.object({ days: z.array(z.enum(WEEKDAYS)).min(1), open: time, close: time }))
-      .min(1),
+      .default([]),
     hoursNote: text(80).optional(),
     booking: z
       .object({
@@ -112,7 +121,8 @@ export const VenueSchema = z
         url: z.url().optional(),
         line: z.url().optional(),
       })
-      .refine((b) => b.phone || b.url || b.line, "申し込みの窓口を1つ以上書く"),
+      .refine((b) => b.phone || b.url || b.line, "申し込みの窓口を1つ以上書く")
+      .optional(),
     features: z.array(z.enum(FEATURES)).default([]),
     verifiedAt: z.coerce.date(),
   })
