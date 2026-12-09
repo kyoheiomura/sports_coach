@@ -1,7 +1,7 @@
 # ホイッスル（スポーツコーチメディア）
 
 スポーツコーチへのインタビューを軸にした「コーチを比較して選べる」メディア。
-コンセプトは **あなたに合ったコーチと出会う。** 合う教え方は人によって違うので、戦績や星では並べない。星・口コミ・ランキングは作らず、判断材料は「インタビュー本文」と「全員に同じ質問をした比較項目」の2つだけ。
+コンセプトは **あなたに合ったコーチと出会う。** 合う教え方は人によって違うので、戦績や星では並べない。星・口コミ・ランキングは作らず、判断材料はインタビュー本文。
 
 たなごころ（整体・鍼灸メディア／`../shinkyu-seitai`）と同じ作りを土台にしている。
 
@@ -23,12 +23,12 @@ Next.js（App Router・全ページ静的生成）／TypeScript／Tailwind CSS v
 | `npm run check:titles` | ビルド後の全ページの title に「コーチ」が入っているか |
 | `npm run typecheck` | 型チェック |
 | `bash scripts/generate-stickers.sh && node scripts/slice-stickers.mjs` | トップ冒頭のステッカーを AI（Codex）で作り直す。3×3 のシート2枚を生成し、1枚ずつ切り抜いて `public/images/stickers/` に置く |
-| `FORCE=1 bash scripts/generate-photos.sh` | ダミーのコーチの写真を AI（Codex）で作り直す（FORCE を付けなければ、無い写真だけ作る） |
+| `FORCE=1 bash scripts/generate-photos.sh` | トップページの写真を AI（Codex）で作り直す（FORCE を付けなければ、無い写真だけ作る） |
 
 ## コーチ・場所を追加する
 
 1. `templates/venue.yaml` を `content/venue/<slug>.yaml` にコピーして埋める（地域は `data/areas.ts` にある値だけ）
-2. `templates/coach.mdx` を `content/coach/<slug>.mdx` にコピーして埋める。写真は `public/images/coach/` へ
+2. `templates/coach.mdx` を `content/coach/<slug>.mdx` にコピーして埋める。写真は `public/images/coach/` へ（まだ無ければ `photo` を書かない。記事の頭の写真は出ず、カードには種目のステッカーが出る）。取材で聞けていない項目は書かない
 3. `npm run lint:content` で検査 → `draft: false` にして公開
 4. ファイル名が `_` で始まるものは読み込まれない（下書き置き場に使える）。`SHOW_DRAFTS=1 npm run dev` で下書きも表示
 5. 種目を増やすときは `data/vocab.ts` の `SPORTS` に足す（掲載が1人でもいれば `/sport/<slug>/` が自動でできる）
@@ -37,12 +37,11 @@ Next.js（App Router・全ページ静的生成）／TypeScript／Tailwind CSS v
 
 ```
 app/                 ページ（/、/coach/、/coach/[slug]/、/sport/…、/area/…、/venue/[slug]/、/about/…）
-components/          部品（CoachCard、ProfileHeader、SearchPanel、CompareFieldsList など）
+components/          部品（CoachCard、SearchPanel、mdx＝記事本文の部品 など）
 content/             原稿（coach/*.mdx、venue/*.yaml）
 data/                マスター（site＝サイト名とコンセプト、areas、vocab＝決まった語彙、ng-words）
 lib/content.ts       コンテンツを読む唯一の入口。CMS に移るときはここだけ差し替える
 lib/schema.ts        Zod スキーマ
-lib/compare-fields.ts 個別ページ「教え方」の項目の並びと言い回し
 scripts/             lint・title 検査・画像
 components/CourseMap.tsx    トップ「読んで、比べて、体験に行く」（スクロールでコースを走る）
 components/StickerField.tsx トップ冒頭の背景（種目のステッカー）。置き場所とスクロールの動きはこのファイルの中。絵は public/images/stickers/
@@ -63,5 +62,5 @@ components/StickerField.tsx トップ冒頭の背景（種目のステッカー�
 - サイト名「ホイッスル」の商標・同名サービスを確認する
 - `data/site.ts` の `isDummyContent` を `false` にする（robots.txt の全面ブロックが外れる）
 - `NEXT_PUBLIC_SITE_URL` を本番ドメインに設定する
-- ダミーのコーチ・場所（`content/`）と AI 生成の写真を、実際の取材内容と写真に差し替える
+- トップページの AI 生成の写真（`public/images/top/`）を、実際の写真に差し替える
 - プライバシーポリシーを確定する

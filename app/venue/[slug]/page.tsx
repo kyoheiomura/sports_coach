@@ -53,20 +53,22 @@ export default async function VenuePage({ params }: Props) {
           場所の情報
         </h2>
         <dl className="mt-8 divide-y divide-line border-y border-line">
-          {[
-            ["場所", `${area.fullLabel}${c.address.line}${c.address.building ? ` ${c.address.building}` : ""}`],
-            ["最寄り駅", stationLabel(c)],
-            ["時間帯", hoursLabel(c) + (c.hoursNote ? `（${c.hoursNote}）` : "")],
-            ["設備・対応", c.features.length ? c.features.join("・") : "特になし"],
-            ["申し込み", [c.booking.phone && `電話 ${c.booking.phone}`, c.booking.url && "公式サイト", c.booking.line && "LINE"].filter(Boolean).join("／")],
-          ].map(([k, v]) => (
+          {(
+            [
+              ["場所", `${area.fullLabel}${c.address.line ?? ""}${c.address.building ? ` ${c.address.building}` : ""}`],
+              c.stations.length > 0 && ["最寄り駅", stationLabel(c)],
+              (c.hours.length > 0 || c.hoursNote) && ["時間帯", [hoursLabel(c), c.hoursNote].filter(Boolean).join("　")],
+              ["設備・対応", c.features.length ? c.features.join("・") : "特になし"],
+              c.booking && ["申し込み", [c.booking.phone && `電話 ${c.booking.phone}`, c.booking.url && "公式サイト", c.booking.line && "LINE"].filter(Boolean).join("／")],
+            ].filter(Boolean) as [string, string][]
+          ).map(([k, v]) => (
             <div key={k} className="grid gap-1 py-4 md:grid-cols-[10rem_1fr]">
               <dt className="text-sm font-bold text-sub">{k}</dt>
               <dd>{v}</dd>
             </div>
           ))}
         </dl>
-        {c.booking.url && (
+        {c.booking?.url && (
           <p className="mt-6">
             <a href={c.booking.url} target="_blank" rel="noopener" className="btn-outline">
               公式サイトで申し込み方法を見る<span aria-hidden="true">↗</span>
@@ -81,7 +83,7 @@ export default async function VenuePage({ params }: Props) {
           "@type": "SportsActivityLocation",
           name: c.name,
           url: `${SITE.url}/venue/${c.slug}/`,
-          telephone: c.booking.phone,
+          telephone: c.booking?.phone,
           address: {
             "@type": "PostalAddress",
             addressCountry: "JP",

@@ -4,20 +4,14 @@
  */
 import { findCity, findPref } from "@/data/areas";
 import { goalLabel, SPORTS, WEEKDAYS } from "@/data/vocab";
-import { venuesOf, type VenueEntry, type CoachEntry } from "@/lib/content";
+import { venuesOf, type CoachEntry } from "@/lib/content";
 import type { Venue, Coach } from "@/lib/schema";
-
-const BUILD_YEAR = new Date().getFullYear();
 
 /** 「ランニングコーチ」「水泳・テニスコーチ」。並びは data/vocab.ts の順 */
 export function sportsLabel(sports: Coach["sports"]) {
   return `${SPORTS.filter((s) => sports.includes(s.slug))
     .map((s) => s.label)
     .join("・")}コーチ`;
-}
-
-export function yearsOfCoaching(s: Coach) {
-  return Math.max(1, BUILD_YEAR - s.startedYear);
 }
 
 export function areaOf(c: Venue) {
@@ -62,9 +56,10 @@ export type CoachSummary = {
   name: string;
   nameKana: string;
   catchphrase: string;
-  photo: { src: string; alt: string };
+  photo?: { src: string; alt: string };
   sports: Coach["sports"];
   sportsLabel: string;
+  /** 「埼玉県北本市」のように、都道府県から書く */
   areaLabel: string;
   venueName: string;
   prefSlug: string;
@@ -75,7 +70,7 @@ export type CoachSummary = {
   formats: string[];
   gender?: string;
   tone: string;
-  feedback: string;
+  feedback?: string;
   features: string[];
   weekend: boolean;
   evening: boolean;
@@ -96,7 +91,7 @@ export function toSummary(s: CoachEntry): CoachSummary {
     photo: s.photo,
     sports: s.sports,
     sportsLabel: sportsLabel(s.sports),
-    areaLabel: main.label,
+    areaLabel: main.fullLabel,
     venueName: venues[0].name,
     prefSlug: main.pref.slug,
     citySlugs: venues.map((c) => c.address.citySlug),
@@ -125,30 +120,5 @@ export function toSummary(s: CoachEntry): CoachSummary {
       ...s.compare.goals.map(goalLabel),
       ...venues.flatMap((c) => [c.name, areaOf(c).fullLabel, ...c.stations.map((st) => st.name)]),
     ].join(" "),
-  };
-}
-
-/** 比較項目の表示に使う形 */
-export type CoachCompareData = CoachSummary & {
-  qualifications: string[];
-  years: number;
-  compare: Omit<Coach["compare"], "goals"> & { goalLabels: string[] };
-  venues: { name: string; area: string; stations: string; hours: string; hoursNote?: string }[];
-};
-
-export function toCompareData(s: CoachEntry): CoachCompareData {
-  const venues = venuesOf(s);
-  return {
-    ...toSummary(s),
-    qualifications: s.qualifications,
-    years: yearsOfCoaching(s),
-    compare: { ...s.compare, goalLabels: s.compare.goals.map(goalLabel) },
-    venues: venues.map((c: VenueEntry, i) => ({
-      name: s.venues[i].days ? `${c.name}（${s.venues[i].days}）` : c.name,
-      area: areaOf(c).fullLabel,
-      stations: stationLabel(c),
-      hours: hoursLabel(c),
-      hoursNote: c.hoursNote,
-    })),
   };
 }

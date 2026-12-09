@@ -26,7 +26,7 @@ const PHOTO = {
   pilates: "/images/top/pilates.jpg",
   // 02 はいろいろな種目の道具を並べた写真（public/images/top/variety.jpg）に差し替える予定。できるまではコーンの写真
   variety: "/images/top/cones.jpg",
-  golf: "/images/coach/kamei-shin-grip.jpg",
+  golf: "/images/top/golf.jpg",
   cones: "/images/top/cones.jpg",
 };
 
@@ -58,7 +58,7 @@ const HOW = [
 
 export default function Home() {
   const all = getAllCoaches();
-  const latest = all.slice(0, 3).map(toSummary);
+  const latest = all.slice(0, 4).map(toSummary);
 
   return (
     <>
@@ -178,7 +178,7 @@ export default function Home() {
             </Link>
           </div>
           <div className="mt-16 md:mt-24">
-            <CoachGrid people={latest} />
+            <CoachGrid people={latest} columns={4} />
           </div>
         </div>
       </section>

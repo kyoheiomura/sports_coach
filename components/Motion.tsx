@@ -90,10 +90,14 @@ export function Intro() {
   const [state, setState] = useState<"hidden" | "show" | "leave">("hidden");
   useEffect(() => {
     if (reduced() || sessionStorage.getItem("coach-media:intro")) return;
-    sessionStorage.setItem("coach-media:intro", "1");
     setState("show");
     const t1 = window.setTimeout(() => setState("leave"), 1400);
-    const t2 = window.setTimeout(() => setState("hidden"), 2400);
+    // 印は幕が閉じてから付ける。先に付けると、開発中の React（StrictMode）が effect を2回動かしたとき、
+    // 2回目が印を見て何もせず、幕が閉じないまま残る
+    const t2 = window.setTimeout(() => {
+      sessionStorage.setItem("coach-media:intro", "1");
+      setState("hidden");
+    }, 2400);
     return () => {
       window.clearTimeout(t1);
       window.clearTimeout(t2);

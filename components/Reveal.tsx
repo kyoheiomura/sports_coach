@@ -4,6 +4,7 @@
  * スクロールで現れる動き。
  * - 要素に data-reveal を付けると、画面に入ったときに pending → visible に切り替わる
  *     fade  … ぼやけた状態からピントが合う
+ *     quick … 記事の本文用。少しぼやけた状態から、下からふわっと浮かび上がる
  *     title … 1行ずつ、左から筆で書くように現れる（<RevealTitle>）
  *     rise  … 下からせり上がる（数字など。中に .reveal-ink）
  *     photo … 閉じたまぶたが開くように、中央から上下に開く
@@ -69,11 +70,16 @@ export function RevealProvider() {
     // 白い面は、下端から 15% 入ったら。固定背景の場面（data-screen）は、中央に近づいてから
     const ioPage = observe("0px 0px -15% 0px");
     const ioScreen = observe("-15% 0px -30% 0px");
+    // 記事の本文（.interview の中）は、画面の下端から 12% 入ったら。動いて現れるのが目に入る位置で
+    const ioArticle = observe("0px 0px -12% 0px");
 
     // 初回の幕開け（Motion.tsx の Intro）が出るあいだは待つ。Intro が sessionStorage に印を付ける前にここが動く
     const introDelay = sessionStorage.getItem("coach-media:intro") ? 0 : 1500;
     const start = window.setTimeout(() => {
-      for (const t of targets.keys()) (t.closest("[data-screen]") ? ioScreen : ioPage).observe(t);
+      for (const t of targets.keys()) {
+        const io = t.closest("[data-screen]") ? ioScreen : t.closest(".interview") || t.dataset.reveal === "quick" ? ioArticle : ioPage;
+        io.observe(t);
+      }
     }, introDelay);
 
     // 万一 IO が動かなくても、最初から画面内にあるものだけは見せる。下の方は触らない
@@ -88,6 +94,7 @@ export function RevealProvider() {
       window.clearTimeout(safety);
       ioPage.disconnect();
       ioScreen.disconnect();
+      ioArticle.disconnect();
     };
   }, [pathname]);
   return null;
